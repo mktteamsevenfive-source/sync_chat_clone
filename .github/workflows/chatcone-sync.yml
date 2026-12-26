@@ -1,0 +1,34 @@
+name: 🔄 Chatcone Daily Sync (19:30 ICT)
+
+on:
+  # Asia/Bangkok 05:30, 19:30. Set ENABLE_CRON=true to run scheduled jobs.
+  schedule:
+    - cron: "30 12,22 * * *"
+  workflow_dispatch: # อนุญาตให้กดปุ่ม "Run workflow" สั่งรันได้ทันทีจากหน้าเว็บ GitHub
+
+jobs:
+  sync-to-sheets:
+    if: github.event_name == 'workflow_dispatch' || vars.ENABLE_CRON == 'true'
+    name: Sync Messages to Google Sheets
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+
+    steps:
+      - name: 📥 Checkout Code
+        uses: actions/checkout@v4
+
+      - name: ⚙️ Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - name: 🚀 Run Sync Script
+        env:
+          GOOGLE_WEBHOOK_URL: ${{ secrets.GOOGLE_WEBHOOK_URL }}
+          CHATCONE_TOKEN: ${{ secrets.CHATCONE_TOKEN }}
+          CHATCONE_AGENT_ID: ${{ secrets.CHATCONE_AGENT_ID }}
+          CHATCONE_USERNAME: ${{ secrets.CHATCONE_USERNAME }}
+          CHATCONE_PASSWORD: ${{ secrets.CHATCONE_PASSWORD }}
+        run: |
+          echo "🚀 เริ่มต้นการซิงค์ข้อมูลจาก Chatcone เข้าสู่ Google Sheets (รอบ 19:30 น.)..."
+          node sync-now.js
